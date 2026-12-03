@@ -20,8 +20,10 @@ identique, octet par octet, à celui de l'ancien générateur.
 **M2** (v0.2.0) : statuts des étapes (brouillon → vérifié → publié), `cles.lock` et `moteur verifier`.
 
 **M3** (v0.3.0) : `moteur paquet`, le paquet pour la plateforme au format 1, contrôlé par la fonction
-`lire_paquet` de la plateforme et reproductible. Plan complet : doc « Moteur de contenu — plan »
-du projet Claude *Dev · Moteur et plateforme*.
+`lire_paquet` de la plateforme et reproductible.
+
+Conception et travail restant (M4 à M6) : document « Dev-app — organisation et travail restant (MathNexus) »
+du projet Claude *dev-app*, avec le `CLAUDE.md` de ce dépôt.
 
 ## Utiliser le moteur dans un dépôt de parcours
 

@@ -7,10 +7,14 @@
 Chantier 1 du skill projet-dev : un seul format et un seul générateur pour tous les parcours MathNexus,
 avec trois sorties : site statique, **paquet pour la plateforme**, PDF.
 
-- Plan validé (décisions du 26/11/2026) : doc projet « Moteur de contenu — plan » (projet Claude *Dev · Moteur et plateforme*).
+- **Seule référence de conception** (depuis le 03/12/2026) : document « Dev-app — organisation et travail restant
+  (MathNexus) », dans le projet Claude *dev-app* (lots 3, 4, 7 et 8 pour le moteur). Les anciens documents de
+  conception ont été supprimés volontairement : ne pas les citer ni les recréer. Les décisions déjà prises restent
+  dans ce fichier (« Décisions », « Paquet plateforme »).
 - Modèle de départ : `AlsenyTECH/parcours-complexite` (registre + briques + `build.py`).
 - **Contrat de format** : `mathnexus-plateforme/backend/contenus/FORMAT_PAQUET.md` et `paquet.py` font autorité.
   Le moteur produit exactement le format 1 et contrôle chaque paquet avec `lire_paquet`, reprise de la plateforme.
+  La plateforme est passée au format 2 : la tâche CI `contrat` échoue (prévu) jusqu'à M4-b (lot 3).
   Toute évolution du format commence dans la plateforme.
 
 Alseny construit pour apprendre : il lance lui-même le code et les tests. Expliquer chaque choix.
@@ -125,7 +129,7 @@ Décisions du 27/11/2026 (QCM) :
 `moteur paquet` lance d'abord les contrôles du site (`verifier.controler`), puis rend les fragments, écrit le ZIP en mémoire,
 le passe dans `lire_paquet` et n'écrit le fichier que s'il est accepté (`_paquet/<slug>.zip`, ignoré par Git).
 
-## État (au 27/11/2026, fin de M3)
+## État (au 03/12/2026 : v0.3.0, fin de M3)
 
 - [x] **M0** : squelette (pyproject, commande `moteur` avec `--version` et l'aide, sous-commandes qui annoncent
       leur étape, tests, CI, README, licence MIT). Version `0.0.1`, pas encore d'étiquette.
@@ -143,7 +147,11 @@ le passe dans `lire_paquet` et n'écrit le fichier que s'il est accepté (`_paqu
       `b65da349…05391` **identique sous Windows et sous Linux** ; importé par Alseny avec `importer_paquet` dans sa
       plateforme locale (Windows, SQLite) → « complexite-algorithmes v1 (Brouillon) : 3 étapes » ; réimport refusé
       (« identique à la version 1 »).
-- [ ] M4 : composants partagés + évaluations en données (format suivant, défini d'abord dans la plateforme).
+- [ ] M4 : composants partagés + évaluations en données. **M4-b = lot 3** du document Dev-app : recopier `paquet.py`
+      (format 2) dans `controle.py`, mettre à jour l'empreinte (tâche `contrat` de nouveau verte), sortir QCM et
+      évaluations au format 2, copier `src/partages/` de la plateforme, écrire le guide d'écriture du format.
+- [ ] Migration des parcours (lot 4) : algèbre linéaire (parcours prépa), Terminale, fondements-maths-mcs,
+      reseaux-securite, en gardant les clés d'étapes déjà préchargées dans la plateforme.
 - [ ] M5 : PDF LaTeX.
 - [ ] M6 : vidéos Bunny + action GitHub qui envoie le paquet à l'API d'import.
 
@@ -196,3 +204,6 @@ le passe dans `lire_paquet` et n'écrit le fichier que s'il est accepté (`_paqu
   refusé. Note Windows : `importer_paquet` se lance depuis `mathnexus-plateforme\backend` avec son propre `.venv`
   (un venv par dépôt) et `set DJANGO_DEBUG=1`. **M3 terminé.** Prochaine tâche : M4 (composants partagés + évaluations
   en données ; format suivant défini d'abord dans la plateforme).
+- 03/12/2026 — Lot 0 (ménage), projet Claude *dev-app* : renvois à l'ancien document de conception (supprimé)
+  remplacés par « Dev-app — organisation et travail restant » (CLAUDE.md et README) ; M4-b et la migration des
+  parcours rattachées aux lots 3 et 4. Aucun changement de code. Prochaine tâche moteur : lot 3 (M4-b).
