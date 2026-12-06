@@ -102,7 +102,8 @@ def test_entrees_dans_un_ordre_fixe_datees_et_stockees():
 def test_seules_les_etapes_publiees_sortent(depot, tmp_path):
     paquet, chemin, _ = construire(depot, tmp_path / "p.zip")
     z = zipfile.ZipFile(chemin)
-    assert z.namelist() == ["manifeste.json", "etapes/p1-depart.html"]
+    assert z.namelist() == ["manifeste.json", "etapes/p1-depart.html",
+                            "evaluations/p1-depart-entree.json", "evaluations/p1-depart-sortie.json"]
     m = json.loads(z.read("manifeste.json"))
     assert [p["cle"] for p in m["parties"]] == ["chapitre-1"]      # le chapitre 2 n'a rien de publié
     assert m["parties"][0]["titre"] == "Chapitre 1 · Premiers pas"

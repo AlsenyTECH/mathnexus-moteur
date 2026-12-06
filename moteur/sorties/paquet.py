@@ -1,7 +1,8 @@
-"""Sortie « paquet » : l'archive que la plateforme importe, exactement au format 1 (étape M3).
+"""Sortie « paquet » : l'archive que la plateforme importe, au format 3 (M3, puis lot 3).
 
     manifeste.json          le parcours, ses parties et ses étapes publiées
     etapes/<clé>.html       un fragment HTML statique par étape publiée (moteur.sorties.fragment)
+    evaluations/<clé>.json  les QCM, en évaluations au format 2 (bonnes réponses gardées par le serveur)
 
 Le format appartient à la plateforme (FORMAT_PAQUET.md). Trois garanties :
 
@@ -72,6 +73,7 @@ def manquants(reglages):
         ("slug", "identité du parcours sur la plateforme, ex. slug = \"complexite-algorithmes\""),
         ("matiere", "ex. matiere = \"Informatique\""),
         ("cycle", "lycee, prepa ou universite"),
+        ("theme", "format 3 : thème du catalogue, ex. theme = \"Algorithmique\""),
     ) if not getattr(reglages, cle)]
 
 
@@ -97,9 +99,18 @@ def fabriquer(depot):
             if not e.publiee:
                 continue
             fichier = "etapes/%s.html" % e.id
-            fichiers[fichier] = rendu.etape(e).encode("utf-8")
-            etapes.append({"cle": e.id, "titre": e.titre, "fichier": fichier, "acces": e.acces,
-                           "duree_min": e.minutes})
+            texte = rendu.etape(e)
+            fichiers[fichier] = texte.encode("utf-8")
+            # Dans l'ordre où les élèves les rencontrent (l'ordre de rendu n'est pas celui de la page).
+            rendu.evaluations.sort(key=lambda ev: texte.index('data-cle="%s"' % ev[0]))
+            entree = {"cle": e.id, "titre": e.titre, "fichier": fichier, "acces": e.acces, "duree_min": e.minutes}
+            if rendu.evaluations:  # format 2 : les QCM de l'étape, en données
+                entree["evaluations"] = []
+                for cle, donnees in rendu.evaluations:
+                    chemin_ev = "evaluations/%s.json" % cle
+                    fichiers[chemin_ev] = (json.dumps(donnees, ensure_ascii=False, indent=1) + "\n").encode("utf-8")
+                    entree["evaluations"].append({"cle": cle, "fichier": chemin_ev})
+            etapes.append(entree)
         if etapes:
             parties.append({"cle": cle_partie(g.nom_partie, p.num),
                             "titre": "%s %s · %s" % (g.nom_partie, p.num, p.titre), "etapes": etapes})
@@ -112,6 +123,11 @@ def fabriquer(depot):
     infos = {"slug": g.slug, "titre": g.titre_long, "matiere": g.matiere, "cycle": g.cycle}
     if g.description:
         infos["description"] = g.description
+    infos["theme"] = g.theme  # format 3 (lot 3) : le catalogue « Mes cours »
+    if g.niveau:
+        infos["niveau"] = g.niveau
+    if g.couverture_symbole or g.couverture_couleur:
+        infos["couverture"] = {"symbole": g.couverture_symbole, "couleur": g.couverture_couleur}
     manifeste = {"format": FORMAT_ACTUEL, "parcours": infos, "parties": parties}
     fichiers["manifeste.json"] = (json.dumps(manifeste, ensure_ascii=False, indent=1) + "\n").encode("utf-8")
     donnees = ecrire_zip(fichiers)

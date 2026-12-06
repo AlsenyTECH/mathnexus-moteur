@@ -65,14 +65,18 @@ def test_quatre_temps_a_la_suite_sans_onglets(rendu):
     html = rendu(quatre_temps())
     assert 'role="tab"' not in html and "hidden" not in html
     assert "<h3>1. Comprendre</h3>" in html and "<h3>3. Calculer</h3>" in html
-    assert html.index("Test d'entrée") < html.index("<h3>1. Comprendre</h3>")   # le test d'entrée d'abord
+    assert html.index('data-composant="evaluation"') < html.index("<h3>1. Comprendre</h3>")   # le test d'entrée d'abord
 
 
-def test_qcm_statique_reponse_dans_un_details(rendu):
+def test_qcm_sort_en_evaluation_sans_reponse_dans_le_html(rendu):
+    # Lot 3 : seulement l'emplacement dans le fragment ; questions et bonnes réponses en données (format 2).
+    rendu.ou = "e1"
     html = rendu(QCM)
-    assert 'data-composant="qcm"' in html and "<form" not in html and "<input" not in html
-    assert "<details><summary>Voir la réponse</summary><p><b>Réponse b)</b> \\(n^2\\)</p><p>Parce que.</p></details>" in html
-    assert "data-bonne" not in html   # la bonne réponse n'est que dans le <details>
+    assert html == '<div data-composant="evaluation" data-cle="e1-sortie"></div>'
+    (cle, ev), = rendu.evaluations
+    assert cle == "e1-sortie" and ev["seuil"] == 1
+    q = ev["questions"][0]
+    assert q["bonnes"] == [1] and q["choix"][1] == "\\(n^2\\)" and q["explication"] == "<p>Parce que.</p>"
 
 
 def test_atelier_statique(rendu):
