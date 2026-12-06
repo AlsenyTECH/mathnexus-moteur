@@ -13,8 +13,9 @@ avec trois sorties : site statique, **paquet pour la plateforme**, PDF.
   dans ce fichier (« Décisions », « Paquet plateforme »).
 - Modèle de départ : `AlsenyTECH/parcours-complexite` (registre + briques + `build.py`).
 - **Contrat de format** : `mathnexus-plateforme/backend/contenus/FORMAT_PAQUET.md` et `paquet.py` font autorité.
-  Le moteur produit exactement le format 1 et contrôle chaque paquet avec `lire_paquet`, reprise de la plateforme.
-  La plateforme est passée au format 2 : la tâche CI `contrat` échoue (prévu) jusqu'à M4-b (lot 3).
+  Le moteur produit le format 3 (lot 3, v0.4.0) et contrôle chaque paquet avec `lire_paquet`, reprise de la
+  plateforme (commit `f9cc081`). Les composants partagés sont copiés dans `moteur/partages/` (empreintes dans
+  `contrat.PARTAGES`, vérifiées par la tâche `contrat`).
   Toute évolution du format commence dans la plateforme.
 
 Alseny construit pour apprendre : il lance lui-même le code et les tests. Expliquer chaque choix.
@@ -147,9 +148,13 @@ le passe dans `lire_paquet` et n'écrit le fichier que s'il est accepté (`_paqu
       `b65da349…05391` **identique sous Windows et sous Linux** ; importé par Alseny avec `importer_paquet` dans sa
       plateforme locale (Windows, SQLite) → « complexite-algorithmes v1 (Brouillon) : 3 étapes » ; réimport refusé
       (« identique à la version 1 »).
-- [ ] M4 : composants partagés + évaluations en données. **M4-b = lot 3** du document Dev-app : recopier `paquet.py`
-      (format 2) dans `controle.py`, mettre à jour l'empreinte (tâche `contrat` de nouveau verte), sortir QCM et
-      évaluations au format 2, copier `src/partages/` de la plateforme, écrire le guide d'écriture du format.
+- [x] **Lot 3 = M4-b** (v0.4.0, 06/12/2026) : `controle.py` = `paquet.py` au format 3 (commit plateforme `f9cc081`),
+      `[parcours] theme` (exigé par `moteur paquet`), `niveau`, `couverture_symbole`, `couverture_couleur` ; chaque
+      `qcm` sort en évaluation au format 2 (`evaluations/<étape>-<rôle>.json`, emplacement
+      `data-composant="evaluation"` dans le fragment, plus aucune réponse dans le HTML), dans l'ordre de la page ;
+      `moteur/partages/` (evaluation.js/.css) et contrôle de leurs empreintes ; `GUIDE_FORMAT.md` (une page pour les
+      projets de contenu). Étiquette `v0.4.0` à poser par Alseny après la fusion.
+- [ ] M4 (suite) : composants interactifs sur le site public (montage de `moteur/partages/` avec correction locale).
 - [ ] Migration des parcours (lot 4) : algèbre linéaire (parcours prépa), Terminale, fondements-maths-mcs,
       reseaux-securite, en gardant les clés d'étapes déjà préchargées dans la plateforme.
 - [ ] M5 : PDF LaTeX.
@@ -207,3 +212,7 @@ le passe dans `lire_paquet` et n'écrit le fichier que s'il est accepté (`_paqu
 - 03/12/2026 — Lot 0 (ménage), projet Claude *dev-app* : renvois à l'ancien document de conception (supprimé)
   remplacés par « Dev-app — organisation et travail restant » (CLAUDE.md et README) ; M4-b et la migration des
   parcours rattachées aux lots 3 et 4. Aucun changement de code. Prochaine tâche moteur : lot 3 (M4-b).
+- 06/12/2026 — Lot 3 (M4-b), carte blanche (options recommandées, sans QCM). Décisions : clés d'évaluation
+  `<étape>-<rôle>` (stables tant que le QCM reste dans son étape) ; seuil repris de `Qcm.seuil` ; questions `q1…qn` ;
+  couverture en clés plates de `[parcours]` (une table imbriquée aurait demandé un cas à part dans `reglages.py`) ;
+  la tâche `contrat` vérifie aussi les composants partagés.

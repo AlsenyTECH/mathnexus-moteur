@@ -60,11 +60,29 @@ class _Reponse(io.BytesIO):
         return False
 
 
+def _distant(partage_change=None):
+    """Faux GitHub : le paquet.py et les composants partagés tels que copiés (sauf celui qu'on change)."""
+    dossier = contrat.FICHIER_CONTROLE.with_name("partages")
+
+    def urlopen(url, timeout):
+        nom = url.rsplit("/", 1)[1]
+        if nom == "paquet.py":
+            return _Reponse(contrat.FICHIER_CONTROLE.read_bytes())
+        return _Reponse(b"change" if nom == partage_change else (dossier / nom).read_bytes())
+    return urlopen
+
+
 def test_contrat_identique(monkeypatch, capsys):
-    donnees = contrat.FICHIER_CONTROLE.read_bytes()
-    monkeypatch.setattr(contrat.urllib.request, "urlopen", lambda url, timeout: _Reponse(donnees))
+    monkeypatch.setattr(contrat.urllib.request, "urlopen", _distant())
     assert contrat.principal() == contrat.IDENTIQUE
-    assert "Contrat respecté" in capsys.readouterr().out
+    sortie = capsys.readouterr().out
+    assert "Contrat respecté" in sortie and "Composants partagés identiques" in sortie
+
+
+def test_contrat_composant_partage_change(monkeypatch, capsys):
+    monkeypatch.setattr(contrat.urllib.request, "urlopen", _distant("evaluation.js"))
+    assert contrat.principal() == contrat.CHANGE
+    assert "evaluation.js" in capsys.readouterr().err
 
 
 def test_contrat_change(monkeypatch, capsys):

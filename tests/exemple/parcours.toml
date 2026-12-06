@@ -12,6 +12,10 @@ annee = 2026
 slug = "exemple-moteur"                     # identité sur la plateforme (moteur paquet) : ne plus la changer
 matiere = "Mathématiques"                   # matière affichée par la plateforme
 cycle = "universite"                        # lycee, prepa ou universite
+theme = "Exemples"                          # format 3 : thème du catalogue « Mes cours » (exigé par moteur paquet)
+niveau = "M1"                               # étiquette de niveau sur la carte (facultatif)
+couverture_symbole = "Σ"                    # tuile de couverture : symbole écrit en blanc…
+couverture_couleur = "#1c3bb0"              # …sur cette couleur (contraste ≥ 4,5:1 avec le blanc)
 
 [site]
 sortie = "_site"                 # dossier du site construit (ignoré par Git)

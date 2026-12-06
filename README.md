@@ -5,7 +5,7 @@ Le moteur de contenu des parcours MathNexus : **un format d'écriture, un géné
 | Sortie | Pour qui | Étape |
 | --- | --- | --- |
 | Site statique (GitHub Pages) | le public, hors ligne compris | M1 |
-| Paquet pour la plateforme Mathnexus (format 1) | les élèves inscrits | M3 |
+| Paquet pour la plateforme Mathnexus (format 3) | les élèves inscrits | M3, lot 3 |
 | PDF au style maison (LaTeX) | l'impression | M5 |
 
 Chaque parcours vit dans son propre dépôt (`parcours-complexite`, `mathnexus-terminale`…) et installe
@@ -69,7 +69,12 @@ et une étape publiée absente de la liste. Pour publier : passer l'étape en `s
 liens internes du cours publié. Les avertissements (prérequis non publié, vidéo manquante dans un brouillon)
 ne bloquent pas.
 
-### Le paquet pour la plateforme (format 1)
+### Le paquet pour la plateforme (format 3)
+
+Depuis la v0.4.0 (lot 3) : `theme`, `niveau`, `couverture_symbole`, `couverture_couleur` dans `[parcours]`
+(catalogue « Mes cours ») ; chaque QCM sort en évaluation au format 2 (`evaluations/<étape>-<rôle>.json`, bonnes
+réponses gardées par le serveur). Pour écrire un parcours : [GUIDE_FORMAT.md](GUIDE_FORMAT.md).
+
 
 Le format appartient à la plateforme (`mathnexus-plateforme/backend/contenus/FORMAT_PAQUET.md`). `moteur paquet`
 écrit `_paquet/<slug>.zip` : `manifeste.json` et un fragment HTML statique par **étape publiée** (les autres, et

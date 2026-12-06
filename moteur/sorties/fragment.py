@@ -43,6 +43,7 @@ class RenduFragment(Rendu):
         self.macros = dict(macros or {})
         self.problemes = []
         self.ou = "?"  # étape en cours de rendu, pour situer les problèmes
+        self.evaluations = []  # évaluations (format 2) de l'étape en cours : (clé, données JSON)
 
     def __call__(self, noeud):
         if isinstance(noeud, str):
@@ -59,6 +60,7 @@ class RenduFragment(Rendu):
     def etape(self, e):
         """Le fragment complet d'une étape publiée : objectif, puis le cours."""
         self.ou = e.id
+        self.evaluations = []
         corps = '<p class="objectif">%s</p>%s' % (html.escape(e.objectif), self(e.corps))
         return self.finir(corps)
 
@@ -107,21 +109,32 @@ def _code_de_depart(r, src, lang="python", titre="Code de départ"):
     return r(B.Code(src=src, lang=lang, sortie=None, titre=titre)) if src.strip() else ""
 
 
+TITRES_QCM = {"entree": "Test d'entrée — as-tu besoin de cette étape ?", "sortie": "Test de sortie — valide l'étape"}
+CONSIGNES_QCM = {
+    "entree": "<p>Si tu réussis tout, tu peux passer à l'étape suivante.</p>",
+    "sortie": "<p>Réponds, puis termine pour voir la correction.</p>",
+}
+
+
 def _qcm(r, b):
-    titre = {"entree": "Test d'entrée — as-tu besoin de cette étape ?",
-             "sortie": "Test de sortie — valide l'étape"}[b.role]
+    """Lot 3 : un QCM sort en évaluation au format 2. Dans le fragment, seulement l'emplacement ; les
+    questions et les bonnes réponses vont dans evaluations/<clé>.json, que la plateforme garde côté
+    serveur jusqu'à la fin de la tentative (jamais de réponse dans le HTML envoyé aux élèves)."""
+    cle = "%s-%s" % (r.ou, b.role)
+    deja = {c for c, _ in r.evaluations}
+    n = 2
+    while cle in deja:
+        cle, n = "%s-%s-%d" % (r.ou, b.role, n), n + 1
     questions = []
-    for q in b.questions:
-        choix = "".join("<li>%s</li>" % r(o) for o in q.options)
-        lettre = "abcdefghijklmnopqrstuvwxyz"[q.bonne]
-        explication = r(q.explication) if q.explication else ""
-        questions.append(
-            '<li class="qcm-q"><p>%s</p><ol class="qcm-choix" type="a">%s</ol>'
-            '<details><summary>Voir la réponse</summary><p><b>Réponse %s)</b> %s</p>%s</details></li>'
-            % (r(q.enonce), choix, lettre, r(q.options[q.bonne]), explication))
-    return ('<div class="qcm" data-composant="qcm" data-role="%s"><p class="lab">%s</p>'
-            '<p>Réponds sur ta feuille, puis ouvre chaque réponse.</p><ol class="qcm-questions">%s</ol>%s</div>'
-            % (b.role, titre, "".join(questions), NOTE_INTERACTIF))
+    for i, q in enumerate(b.questions, 1):
+        question = {"cle": "q%d" % i, "type": "choix_unique", "enonce": r.finir(r(q.enonce)),
+                    "choix": [r.finir(r(o)) for o in q.options], "bonnes": [q.bonne], "points": 1}
+        if q.explication:
+            question["explication"] = r.finir(r(q.explication))
+        questions.append(question)
+    r.evaluations.append((cle, {"titre": TITRES_QCM[b.role], "role": b.role, "consigne": CONSIGNES_QCM[b.role],
+                                "seuil": b.seuil, "questions": questions}))
+    return '<div data-composant="evaluation" data-cle="%s"></div>' % cle
 
 
 def _quatre_temps(r, b):

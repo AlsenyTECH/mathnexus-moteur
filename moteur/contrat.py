@@ -20,9 +20,17 @@ from pathlib import Path
 
 DEPOT = "AlsenyTECH/mathnexus-plateforme"
 CHEMIN = "backend/contenus/paquet.py"
-COMMIT = "30be916d71650db0ec8a5ae689b38ce1dae2b3ec"  # main de la plateforme au moment de la copie
-EMPREINTE = "0d48e09c52bcc814905e07a383d29393f97217823cff0a40a88c933a17b3f3fe"
+COMMIT = "f9cc0819d2455ca750c1020483963629e501e6de"  # main de la plateforme au moment de la copie
+EMPREINTE = "494bfef79cb92a61c94a8f0da757070137a098dab3704ec17ed02eb23a83d10b"
 URL = "https://raw.githubusercontent.com/%s/main/%s" % (DEPOT, CHEMIN)
+
+# Composants partagés (lot 3) : copies exactes de frontend/src/partages/ de la plateforme, dans moteur/partages/.
+# La plateforme est la référence ; le site public du moteur les montera (correction locale) à M4.
+CHEMIN_PARTAGES = "frontend/src/partages/"
+PARTAGES = {
+    "evaluation.js": "488d9f4eb4471e5b097d4c24bd994c93a4d218b4d5cc9d64a9e1b0cb78887946",
+    "evaluation.css": "3f206956b74495d27201a6a1fe0c8b5433444de04cce1da82be2af0212ad3794",
+}
 
 FICHIER_CONTROLE = Path(__file__).with_name("controle.py")
 
@@ -47,11 +55,29 @@ def principal(url=URL):
         return INJOIGNABLE
     if empreinte(distant) == EMPREINTE:
         print("Contrat respecté : controle.py est identique au paquet.py de la plateforme (main).")
-        return IDENTIQUE
+        return partages_identiques(url)
     print("La plateforme a changé %s depuis la copie (commit %s).\n"
           "Relire le changement, recopier le fichier dans moteur/controle.py, mettre à jour EMPREINTE et COMMIT\n"
           "dans moteur/contrat.py, puis adapter le moteur." % (CHEMIN, COMMIT[:7]), file=sys.stderr)
     return CHANGE
+
+
+def partages_identiques(url_paquet=URL):
+    """Les composants partagés (moteur/partages/) sont-ils ceux de la plateforme (main) ?"""
+    base = url_paquet.replace(CHEMIN, CHEMIN_PARTAGES)
+    for nom, attendue in PARTAGES.items():
+        try:
+            with urllib.request.urlopen(base + nom, timeout=30) as reponse:
+                distant = reponse.read()
+        except OSError as err:
+            print("moteur.contrat : impossible de télécharger %s (%s)" % (base + nom, err), file=sys.stderr)
+            return INJOIGNABLE
+        if empreinte(distant) != attendue:
+            print("La plateforme a changé %s%s : recopier le fichier dans moteur/partages/ et mettre à jour PARTAGES."
+                  % (CHEMIN_PARTAGES, nom), file=sys.stderr)
+            return CHANGE
+    print("Composants partagés identiques à ceux de la plateforme.")
+    return IDENTIQUE
 
 
 if __name__ == "__main__":

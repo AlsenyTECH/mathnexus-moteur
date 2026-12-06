@@ -43,6 +43,10 @@ class Reglages:
     slug: str = ""          # identité sur la plateforme (paquet, M3) : stable, la progression y est accrochée
     matiere: str = ""       # « Informatique », « Mathématiques »…
     cycle: str = ""         # lycee, prepa ou universite
+    theme: str = ""         # format 3 (lot 3) : thème du catalogue « Mes cours », exigé par moteur paquet
+    niveau: str = ""        # étiquette de niveau sur la carte (« Terminale », « ECG1 », « M1 »)
+    couverture_symbole: str = ""   # tuile de couverture : symbole en blanc…
+    couverture_couleur: str = ""   # …sur cette couleur #rrggbb (contraste ≥ 4,5:1, contrôlé par la plateforme)
     # [site]
     sortie: str = "_site"
     url: str = ""           # adresse publique du site (https://…/) : vidéos et liens relatifs du paquet
@@ -74,7 +78,9 @@ class Reglages:
 _TABLES = {
     "parcours": {"titre": "titre", "titre_long": "titre_long", "sous_titre": "sous_titre",
                  "description": "description", "auteur": "auteur", "annee": "annee",
-                 "slug": "slug", "matiere": "matiere", "cycle": "cycle"},
+                 "slug": "slug", "matiere": "matiere", "cycle": "cycle",
+                 "theme": "theme", "niveau": "niveau", "couverture_symbole": "couverture_symbole",
+                 "couverture_couleur": "couverture_couleur"},
     "site": {"sortie": "sortie", "url": "url", "videos": "videos", "prefixe_stockage": "prefixe_stockage",
              "icone": "icone", "message_accueil_vide": "message_accueil_vide", "css": "css",
              "js": "js", "scripts_partie": "scripts_partie", "barre": "barre", "sommaire": "sommaire"},
