@@ -154,9 +154,13 @@ le passe dans `lire_paquet` et n'écrit le fichier que s'il est accepté (`_paqu
       `data-composant="evaluation"` dans le fragment, plus aucune réponse dans le HTML), dans l'ordre de la page ;
       `moteur/partages/` (evaluation.js/.css) et contrôle de leurs empreintes ; `GUIDE_FORMAT.md` (une page pour les
       projets de contenu). Étiquette `v0.4.0` à poser par Alseny après la fusion.
+- [x] **Lot 4 + lot 7 (moteur)** (v0.5.0, 07/12/2026) : `moteur importer` (`moteur/importer.py`) migre un paquet
+      de la plateforme sans réécriture (texte dans `contenu/etapes/`, `Partie(cle=…)`, étapes sans durée ni objectif
+      permises) ; preuve `tests/test_migration.py` sur les 9 paquets préchargés (`tests/paquets_initiaux/`) ;
+      `moteur envoyer` (multipart sans dépendance, clé par MATHNEXUS_CLE_DEPLOIEMENT, testé contre un vrai serveur
+      HTTP local) ; workflow réutilisable `paquet-plateforme.yml`. Parcours migrés dans leurs dépôts (dossier
+      `plateforme/`, à côté du site existant, qui ne change pas).
 - [ ] M4 (suite) : composants interactifs sur le site public (montage de `moteur/partages/` avec correction locale).
-- [ ] Migration des parcours (lot 4) : algèbre linéaire (parcours prépa), Terminale, fondements-maths-mcs,
-      reseaux-securite, en gardant les clés d'étapes déjà préchargées dans la plateforme.
 - [ ] M5 : PDF LaTeX.
 - [ ] M6 : vidéos Bunny + action GitHub qui envoie le paquet à l'API d'import.
 
@@ -216,3 +220,10 @@ le passe dans `lire_paquet` et n'écrit le fichier que s'il est accepté (`_paqu
   `<étape>-<rôle>` (stables tant que le QCM reste dans son étape) ; seuil repris de `Qcm.seuil` ; questions `q1…qn` ;
   couverture en clés plates de `[parcours]` (une table imbriquée aurait demandé un cas à part dans `reglages.py`) ;
   la tâche `contrat` vérifie aussi les composants partagés.
+- 07/12/2026 — Lots 4 et 7 (moteur), carte blanche. Décisions : migration **depuis les paquets préchargés** de la
+  plateforme (ils portent exactement les clés auxquelles la progression est accrochée) plutôt qu'une reconversion
+  des pages cahier ; texte gardé en fichiers HTML (`contenu/etapes/`), lu par `cours.py` (aucune brique imposée,
+  aucune réécriture) ; les dossiers vont dans `plateforme/` de chaque dépôt de parcours, **à côté** du site actuel
+  (le passage du site au moteur se fera parcours par parcours, plus tard) ; envoi par commande `moteur envoyer`
+  (testable) plutôt que `curl` dans le workflow ; envoi seulement si le secret existe. Étiquette `v0.5.0` à poser
+  par Alseny (après `v0.4.0`).

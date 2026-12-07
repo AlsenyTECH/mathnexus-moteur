@@ -112,8 +112,11 @@ def fabriquer(depot):
                     entree["evaluations"].append({"cle": cle, "fichier": chemin_ev})
             etapes.append(entree)
         if etapes:
-            parties.append({"cle": cle_partie(g.nom_partie, p.num),
-                            "titre": "%s %s · %s" % (g.nom_partie, p.num, p.titre), "etapes": etapes})
+            if p.cle:   # parcours migré (lot 4) : la clé et le titre d'origine
+                parties.append({"cle": p.cle, "titre": p.titre, "etapes": etapes})
+            else:
+                parties.append({"cle": cle_partie(g.nom_partie, p.num),
+                                "titre": "%s %s · %s" % (g.nom_partie, p.num, p.titre), "etapes": etapes})
     if rendu.problemes:
         raise ErreurConstruction("Paquet", rendu.problemes)
     if not parties:

@@ -11,6 +11,7 @@ Les sous-commandes pas encore livrées annoncent l'étape qui les livrera.
 argparse (bibliothèque standard) suffit : pas de dépendance à installer.
 """
 import argparse
+import os
 import sys
 
 from . import __version__
@@ -61,6 +62,23 @@ def analyseur():
                                     "(lire_paquet) ; s'il est refusé, rien n'est écrit et le code de sortie vaut 1.")
     c.add_argument("--dossier", default=".", help="racine du dépôt du parcours (par défaut : ici)")
     c.add_argument("--sortie", help="fichier .zip à écrire (par défaut : _paquet/<slug>.zip)")
+
+    c = sous.add_parser("importer", help="migre un paquet de la plateforme en dossier de parcours (lot 4)",
+                        description="Écrit un dossier de parcours au format du moteur à partir d'un paquet de la "
+                                    "plateforme : texte des étapes recopié tel quel, mêmes clés de parties et d'étapes.")
+    c.add_argument("paquet", help="le paquet .zip de la plateforme")
+    c.add_argument("--sortie", required=True, help="dossier à créer (il ne doit pas déjà contenir de parcours)")
+    c.add_argument("--url", required=True, help="adresse publique du site du parcours ([site] url)")
+    c.add_argument("--theme", required=True, help="thème du catalogue « Mes cours » (format 3)")
+    c.add_argument("--niveau", help="étiquette de niveau (facultatif)")
+    c.add_argument("--symbole", help="symbole de la couverture (facultatif)")
+    c.add_argument("--couleur", help="couleur de la couverture, #rrggbb (facultatif)")
+
+    c = sous.add_parser("envoyer", help="envoie un paquet à l'API d'import de la plateforme (brouillon, lot 7)",
+                        description="Envoie le paquet à la plateforme, qui en fait une nouvelle version en brouillon "
+                                    "(publiée ensuite par l'admin). Clé : variable MATHNEXUS_CLE_DEPLOIEMENT.")
+    c.add_argument("paquet", help="le paquet .zip (moteur paquet)")
+    c.add_argument("--api", default="https://app.mathnexus.net", help="adresse de la plateforme")
 
     for nom, (aide, _etape) in A_VENIR.items():
         sous.add_parser(nom, help=aide, description=aide)
@@ -130,8 +148,42 @@ def commande_paquet(args):
     return OK
 
 
+def commande_importer(args):
+    from .controle import PaquetInvalide
+    from .importer import importer
+    try:
+        with open(args.paquet, "rb") as f:
+            importer(f.read(), args.sortie, url=args.url, theme=args.theme, niveau=args.niveau,
+                     symbole=args.symbole, couleur=args.couleur)
+    except (OSError, ValueError, PaquetInvalide) as err:
+        print("Import refusé : %s" % err, file=sys.stderr)
+        return ECHEC
+    print("Parcours écrit dans %s. Vérifie avec : moteur paquet --dossier %s" % (args.sortie, args.sortie))
+    return OK
+
+
+def commande_envoyer(args):
+    from .envoi import envoyer
+    cle = os.environ.get("MATHNEXUS_CLE_DEPLOIEMENT", "")
+    if not cle:
+        print("MATHNEXUS_CLE_DEPLOIEMENT n'est pas réglée : rien n'est envoyé.", file=sys.stderr)
+        return ECHEC
+    code, reponse = envoyer(args.paquet, args.api, cle)
+    if code == 201:
+        print("Nouvelle version en brouillon : %s v%s (%s étapes)." % (
+            reponse.get("parcours"), reponse.get("numero"), reponse.get("nombre_etapes")))
+        return OK
+    if code == 409:
+        print("Rien de nouveau : %s" % reponse.get("detail", "paquet identique à une version déjà importée."))
+        return OK
+    print("Envoi refusé (%d) : %s" % (code, reponse.get("detail", "")), file=sys.stderr)
+    for probleme in reponse.get("problemes", []):
+        print("  - " + str(probleme), file=sys.stderr)
+    return ECHEC
+
+
 COMMANDES = {"construire": commande_construire, "comparer": commande_comparer, "verifier": commande_verifier,
-             "paquet": commande_paquet}
+             "paquet": commande_paquet, "importer": commande_importer, "envoyer": commande_envoyer}
 
 
 def principal(arguments=None):

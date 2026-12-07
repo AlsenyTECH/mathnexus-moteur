@@ -90,8 +90,11 @@ class Etape:
 class Partie:
     """Une partie du parcours (un « module » pour Complexité, un « chapitre » ailleurs)."""
 
-    def __init__(self, num, titre, resume, etapes):
+    def __init__(self, num, titre, resume, etapes, *, cle=None):
+        """`cle` (facultatif, lot 4) : la clé de la partie sur la plateforme, gardée telle quelle pour un parcours
+        migré ; le titre est alors repris sans préfixe. Sans `cle` : « <nom de partie>-<num> »."""
         self.num = num
+        self.cle = cle
         self.titre = titre
         self.resume = resume
         self.etapes = list(etapes)
