@@ -28,14 +28,26 @@ du projet Claude *dev-app*, avec le `CLAUDE.md` de ce dépôt.
 ## Utiliser le moteur dans un dépôt de parcours
 
 ```bash
-pip install "mathnexus-moteur @ git+https://github.com/AlsenyTECH/mathnexus-moteur@v0.3.0"
+pip install "mathnexus-moteur @ git+https://github.com/AlsenyTECH/mathnexus-moteur@v0.5.0"
 moteur verifier                      # tous les contrôles, sans rien construire
 moteur verifier --maj-cles           # après avoir publié une étape : ajoute sa clé à cles.lock
 moteur construire                    # construit le site (réglages dans parcours.toml)
 moteur construire --brouillons       # aperçu pour relire, avec le cours non publié, dans _apercu/
 moteur comparer ANCIEN NOUVEAU       # deux sites, octet par octet (preuve qu'une montée de version ne change rien)
 moteur paquet                        # le paquet pour la plateforme : _paquet/<slug>.zip
+moteur envoyer _paquet/<slug>.zip    # l'envoie à la plateforme (brouillon) ; clé : MATHNEXUS_CLE_DEPLOIEMENT
+moteur importer PAQUET.zip --sortie D --url URL --theme T   # migre un parcours déjà sur la plateforme (lot 4)
 ```
+
+**Envoi automatique (lot 7)** : un dépôt de parcours appelle le workflow réutilisable
+`.github/workflows/paquet-plateforme.yml` (exemple en tête du fichier). Il construit le paquet à chaque poussée et
+ne l'envoie que si le secret `MATHNEXUS_CLE_DEPLOIEMENT` existe dans le dépôt.
+
+**Migration (lot 4)** : `moteur importer` recopie le texte de chaque étape tel quel dans `contenu/etapes/<clé>.html`
+et garde les clés des parties (`Partie(…, cle="partie-a")`) et des étapes. Deux retouches seulement, sans effet sur
+le rendu : `<` et `>` des formules écrits `\lt` et `\gt`, et un lien « #clé » vers une autre étape écrit
+« module-N.html#clé » (la plateforme le garde dans la classe). Preuve : `tests/test_migration.py` sur les 9 paquets
+préchargés.
 
 Un dépôt de parcours contient :
 

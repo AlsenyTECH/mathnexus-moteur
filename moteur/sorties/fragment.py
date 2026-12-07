@@ -61,7 +61,8 @@ class RenduFragment(Rendu):
         """Le fragment complet d'une étape publiée : objectif, puis le cours."""
         self.ou = e.id
         self.evaluations = []
-        corps = '<p class="objectif">%s</p>%s' % (html.escape(e.objectif), self(e.corps))
+        # Une étape migrée (lot 4) n'a pas d'objectif à part : son texte d'origine sort seul.
+        corps = ('<p class="objectif">%s</p>' % html.escape(e.objectif) if e.objectif else "") + self(e.corps)
         return self.finir(corps)
 
     def finir(self, texte):

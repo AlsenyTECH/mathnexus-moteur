@@ -44,6 +44,11 @@ def proteger_maths(texte):
     return _MATHS.sub(lambda m: m.group(0).replace("<", r"\lt ").replace(">", r"\gt "), texte)
 
 
+def _meta_minutes(e):
+    """Durée affichée ; une étape migrée sans durée (accueil, lot 4) n'en affiche pas."""
+    return '<span class="meta">%d min</span>' % e.minutes if e.minutes is not None else ""
+
+
 class Rendu:
     """Transforme un bloc (ou du HTML simple) en HTML du site.
 
@@ -384,11 +389,11 @@ window.MathJax = {
                      'ce qu\'il faut avoir vu avant, et à quoi l\'étape servira ensuite.</p></div>')
         num = self.parcours.numero(e.id)
         return ('<section class="lesson" id="%s" data-part="%s" data-num="%s" data-title="%s" hidden>'
-                '<header class="lhead"><p class="eyebrow">%s %d · Étape %s<span class="meta">%d min</span></p>'
+                '<header class="lhead"><p class="eyebrow">%s %d · Étape %s%s</p>'
                 '<h2>%s</h2></header><div class="lbody">'
                 '<p class="objectif">%s</p>%s%s</div></section>'
                 % (e.id, html.escape(p.titre), num, html.escape(e.titre), self.reglages.nom_partie, p.num, num,
-                   e.minutes, html.escape(e.titre), html.escape(e.objectif), self.fiche(e), proteger_maths(corps)))
+                   _meta_minutes(e), html.escape(e.titre), html.escape(e.objectif), self.fiche(e), proteger_maths(corps)))
 
     def page_partie(self, p, suivant):
         g = self.reglages

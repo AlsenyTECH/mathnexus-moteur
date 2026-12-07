@@ -1,0 +1,70 @@
+# Lot 7 : workflow réutilisable pour les dépôts de parcours. Il construit le paquet de chaque dossier (moteur paquet,
+# contrôlé par lire_paquet) et, seulement si le secret MATHNEXUS_CLE_DEPLOIEMENT existe, l'envoie à la plateforme :
+# une nouvelle version en brouillon, que l'admin publie. Sans le secret, il prouve seulement que le paquet se construit.
+#
+# Dans un dépôt de parcours (.github/workflows/plateforme.yml) :
+#   jobs:
+#     paquet:
+#       uses: AlsenyTECH/mathnexus-moteur/.github/workflows/paquet-plateforme.yml@v0.5.0
+#       with:
+#         version: v0.5.0
+#         dossiers: plateforme/nombres-complexes plateforme/etude-de-fonction
+#       secrets: inherit
+name: Paquet plateforme
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: Version du moteur (étiquette)
+        required: true
+        type: string
+      dossiers:
+        description: Dossiers de parcours, séparés par des espaces
+        required: true
+        type: string
+      api:
+        description: Adresse de la plateforme
+        required: false
+        type: string
+        default: https://app.mathnexus.net
+    secrets:
+      MATHNEXUS_CLE_DEPLOIEMENT:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  paquet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Installer le moteur
+        env:
+          VERSION: ${{ inputs.version }}
+        run: pip install "mathnexus-moteur @ git+https://github.com/AlsenyTECH/mathnexus-moteur@${VERSION}"
+      - name: Construire et envoyer
+        env:
+          DOSSIERS: ${{ inputs.dossiers }}
+          API: ${{ inputs.api }}
+          MATHNEXUS_CLE_DEPLOIEMENT: ${{ secrets.MATHNEXUS_CLE_DEPLOIEMENT }}
+        run: |
+          set -eu
+          mkdir -p _paquets
+          for d in $DOSSIERS; do
+            nom="$(basename "$d")"
+            moteur paquet --dossier "$d" --sortie "_paquets/$nom.zip"
+            if [ -n "$MATHNEXUS_CLE_DEPLOIEMENT" ]; then
+              moteur envoyer "_paquets/$nom.zip" --api "$API"
+            else
+              echo "Secret MATHNEXUS_CLE_DEPLOIEMENT absent : $nom construit, pas envoyé."
+            fi
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paquets
+          path: _paquets/
