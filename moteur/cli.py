@@ -17,9 +17,7 @@ import sys
 from . import __version__
 
 # Sous-commandes pas encore livrées → (aide affichée, étape du plan qui la livre).
-A_VENIR = {
-    "pdf": ("produit les PDF au style maison", "M5"),
-}
+A_VENIR = {}
 
 # Codes de sortie, pour que les scripts et la CI sachent ce qui s'est passé.
 OK = 0
@@ -79,6 +77,13 @@ def analyseur():
                                     "(publiée ensuite par l'admin). Clé : variable MATHNEXUS_CLE_DEPLOIEMENT.")
     c.add_argument("paquet", help="le paquet .zip (moteur paquet)")
     c.add_argument("--api", default="https://app.mathnexus.net", help="adresse de la plateforme")
+
+    c = sous.add_parser("pdf", help="produit le PDF du parcours au style maison (lot 8)",
+                        description="Produit le PDF des étapes publiées (LuaLaTeX, style mathnexus.sty). Avec --tex : "
+                                    "écrit seulement le .tex et le style, à compiler ailleurs.")
+    c.add_argument("--dossier", default=".", help="racine du dépôt du parcours (par défaut : ici)")
+    c.add_argument("--sortie", default=None, help="dossier de sortie (par défaut : _pdf/)")
+    c.add_argument("--tex", action="store_true", help="écrire le .tex sans compiler")
 
     for nom, (aide, _etape) in A_VENIR.items():
         sous.add_parser(nom, help=aide, description=aide)
@@ -182,8 +187,21 @@ def commande_envoyer(args):
     return ECHEC
 
 
+def commande_pdf(args):
+    from .chargement import ErreurConstruction, charger
+    from .sorties.latex import construire
+    try:
+        depot = charger(args.dossier)
+        chemin = construire(depot, args.sortie or os.path.join(depot.racine, "_pdf"), compiler=not args.tex)
+    except (ErreurConstruction, RuntimeError) as err:
+        print(str(err), file=sys.stderr)
+        return ECHEC
+    print("Écrit : %s" % chemin)
+    return OK
+
+
 COMMANDES = {"construire": commande_construire, "comparer": commande_comparer, "verifier": commande_verifier,
-             "paquet": commande_paquet, "importer": commande_importer, "envoyer": commande_envoyer}
+             "paquet": commande_paquet, "importer": commande_importer, "envoyer": commande_envoyer, "pdf": commande_pdf}
 
 
 def principal(arguments=None):

@@ -28,7 +28,7 @@ du projet Claude *dev-app*, avec le `CLAUDE.md` de ce dépôt.
 ## Utiliser le moteur dans un dépôt de parcours
 
 ```bash
-pip install "mathnexus-moteur @ git+https://github.com/AlsenyTECH/mathnexus-moteur@v0.5.0"
+pip install "mathnexus-moteur @ git+https://github.com/AlsenyTECH/mathnexus-moteur@v0.6.0"
 moteur verifier                      # tous les contrôles, sans rien construire
 moteur verifier --maj-cles           # après avoir publié une étape : ajoute sa clé à cles.lock
 moteur construire                    # construit le site (réglages dans parcours.toml)
@@ -37,11 +37,17 @@ moteur comparer ANCIEN NOUVEAU       # deux sites, octet par octet (preuve qu'un
 moteur paquet                        # le paquet pour la plateforme : _paquet/<slug>.zip
 moteur envoyer _paquet/<slug>.zip    # l'envoie à la plateforme (brouillon) ; clé : MATHNEXUS_CLE_DEPLOIEMENT
 moteur importer PAQUET.zip --sortie D --url URL --theme T   # migre un parcours déjà sur la plateforme (lot 4)
+moteur pdf                           # le PDF au style maison (XeLaTeX) : _pdf/<slug>.pdf ; --tex pour le .tex seul
 ```
 
 **Envoi automatique (lot 7)** : un dépôt de parcours appelle le workflow réutilisable
 `.github/workflows/paquet-plateforme.yml` (exemple en tête du fichier). Il construit le paquet à chaque poussée et
 ne l'envoie que si le secret `MATHNEXUS_CLE_DEPLOIEMENT` existe dans le dépôt.
+
+**PDF (lot 8)** : `moteur pdf` écrit `<slug>.tex` et `mathnexus.sty` (`moteur/modele/latex/`), puis compile avec
+XeLaTeX (MiKTeX sous Windows : installer MiKTeX, les paquets manquants s'installent seuls). Briques et HTML du
+cours ont chacun leur rendu ; ce qui n'existe qu'en ligne (vidéo, atelier, animation) est mentionné. Seules les
+étapes publiées sortent.
 
 **Migration (lot 4)** : `moteur importer` recopie le texte de chaque étape tel quel dans `contenu/etapes/<clé>.html`
 et garde les clés des parties (`Partie(…, cle="partie-a")`) et des étapes. Deux retouches seulement, sans effet sur

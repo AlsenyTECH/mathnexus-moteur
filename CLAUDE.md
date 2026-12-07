@@ -59,7 +59,7 @@ Publier une version : changer `__version__`, committer, `git tag -a vX.Y.Z -m "�
 
 ```
 moteur/
-  cli.py           la commande `moteur` : construire, comparer (M1), verifier (M2), paquet (M3) ; pdf annoncé
+  cli.py           la commande `moteur` : construire, comparer (M1), verifier (M2), paquet (M3) , importer (lot 4), envoyer (lot 7), pdf (lot 8)
   registre.py      Parcours > Parties > Étapes, index, numérotation, prérequis (M1) ; statuts (M2) ; acces (M3)
   blocs.py         les briques renvoient des objets (dataclasses figées), + → Suite, parcourir()  (M1)
   reglages.py      parcours.toml (tomllib), clés inconnues refusées (M1) ; slug, matiere, cycle, [site] url (M3)
@@ -79,7 +79,7 @@ moteur/
   sorties/paquet.py    manifeste, ZIP reproductible, passage obligatoire dans lire_paquet, `moteur paquet` (M3)
   sorties/latex.py     PDF                                                         (M5)
 composants/        un module JS par composant interactif                          (M4)
-latex/             mathnexus.sty, préambules                                      (M5)
+modele/latex/      mathnexus.sty (le style des PDF)                               (lot 8)
 tests/
   ancien/          copie figée des briques de Complexité : oracle des tests de rendu (ne pas modifier)
   exemple/         parcours d'exemple complet (parcours.toml commenté, cles.lock), construit par les tests et la CI
@@ -160,8 +160,11 @@ le passe dans `lire_paquet` et n'écrit le fichier que s'il est accepté (`_paqu
       `moteur envoyer` (multipart sans dépendance, clé par MATHNEXUS_CLE_DEPLOIEMENT, testé contre un vrai serveur
       HTTP local) ; workflow réutilisable `paquet-plateforme.yml`. Parcours migrés dans leurs dépôts (dossier
       `plateforme/`, à côté du site existant, qui ne change pas).
+- [x] **Lot 8 = M5** (v0.6.0, 07/12/2026) : `moteur pdf` (`moteur/sorties/latex.py`, `modele/latex/mathnexus.sty`) ;
+      rendu LaTeX de chaque brique, HTML converti par `html.parser` (formules gardées, symboles du texte passés en
+      mode mathématique, tableaux à colonnes proportionnelles), macros KaTeX des pages cahier définies dans le style ;
+      XeLaTeX ; les 9 parcours migrés compilent (5 à 72 pages) ; tâche CI `pdf` (texlive installé).
 - [ ] M4 (suite) : composants interactifs sur le site public (montage de `moteur/partages/` avec correction locale).
-- [ ] M5 : PDF LaTeX.
 - [ ] M6 : vidéos Bunny + action GitHub qui envoie le paquet à l'API d'import.
 
 ## À reprendre plus tard (repéré pendant M1)
@@ -227,3 +230,7 @@ le passe dans `lire_paquet` et n'écrit le fichier que s'il est accepté (`_paqu
   (le passage du site au moteur se fera parcours par parcours, plus tard) ; envoi par commande `moteur envoyer`
   (testable) plutôt que `curl` dans le workflow ; envoi seulement si le secret existe. Étiquette `v0.5.0` à poser
   par Alseny (après `v0.4.0`).
+- 07/12/2026 — Lot 8 (M5), carte blanche. Décisions : **XeLaTeX** plutôt que LuaLaTeX (même résultat avec fontspec
+  et unicode-math, et LuaLaTeX ne trouvait pas les polices OTF dans l'environnement de la session) ; un seul PDF par
+  parcours (parties = sections, étapes = sous-sections), corrigés à la suite dans des encadrés ; aucune dépendance
+  Python ; le style ne demande que des paquets de TeX Live courants (tcolorbox, unicode-math, cancel…).
