@@ -1,0 +1,70 @@
+% mathnexus.sty — le style maison des PDF MathNexus (lot 8). Compilé par XeLaTeX (polices Unicode).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{mathnexus}[2026/12/07 Style des parcours MathNexus]
+
+\RequirePackage[a4paper,margin=2.2cm,headheight=14pt]{geometry}
+\RequirePackage{amsmath,amssymb}
+\RequirePackage{fontspec}
+\RequirePackage{unicode-math}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}
+\setmathfont{Latin Modern Math}
+\RequirePackage{xcolor}
+\RequirePackage{enumitem}
+\RequirePackage{booktabs}
+\RequirePackage{array}
+\RequirePackage{fancyhdr}
+\RequirePackage{titlesec}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage[hidelinks]{hyperref}
+
+% Couleurs de la maquette
+\definecolor{mnencre}{HTML}{1C3BB0}
+\definecolor{mnvert}{HTML}{0F6E78}
+\definecolor{mnfond}{HTML}{F5F6FA}
+\definecolor{mngris}{HTML}{5B6170}
+
+% Les formules du site s'écrivent parfois \lt et \gt (KaTeX) : même rendu ici
+\providecommand{\lt}{<}
+\providecommand{\gt}{>}
+% Raccourcis des formules du site (macros KaTeX des pages cahier)
+\providecommand{\R}{\mathbb{R}}\providecommand{\C}{\mathbb{C}}\providecommand{\N}{\mathbb{N}}
+\providecommand{\Z}{\mathbb{Z}}\providecommand{\Q}{\mathbb{Q}}\providecommand{\K}{\mathbb{K}}
+\providecommand{\F}{\mathbb{F}}\providecommand{\P}{\mathbb{P}}\providecommand{\E}{\mathbb{E}}
+\providecommand{\Fq}{\mathbb{F}_q}\providecommand{\Fp}{\mathbb{F}_p}\providecommand{\Znz}{\mathbb{Z}/n\mathbb{Z}}
+\providecommand{\dlim}{\displaystyle\lim}\providecommand{\Cf}{\mathcal{C}_f}
+\providecommand{\vect}[1]{\overrightarrow{#1}}
+\providecommand{\legendre}[2]{\left(\frac{#1}{#2}\right)}
+\DeclareMathOperator{\Vect}{Vect}\DeclareMathOperator{\Ker}{Ker}\DeclareMathOperator{\Img}{Im}
+\DeclareMathOperator{\rg}{rg}\DeclareMathOperator{\ord}{ord}\DeclareMathOperator{\Card}{Card}
+\DeclareMathOperator{\pgcd}{pgcd}\DeclareMathOperator{\ppcm}{ppcm}
+\RequirePackage{cancel}
+
+\frenchspacing
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlist{itemsep=0.2em,topsep=0.3em}
+
+\titleformat{\section}{\sffamily\Large\bfseries\color{mnencre}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\sffamily\normalsize\bfseries\color{mnvert}}{}{0em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{mngris}\mnparcours}
+\fancyhead[R]{\sffamily\small\color{mngris}MathNexus}
+\fancyfoot[C]{\sffamily\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\mnparcours}{}
+
+% Boîtes : retenir, méthode, démonstration, conseil…  \begin{mnboite}{Titre} … \end{mnboite}
+\newtcolorbox{mnboite}[1]{enhanced,breakable,colback=mnfond,colframe=mnencre,boxrule=0.6pt,arc=2pt,
+  fonttitle=\sffamily\bfseries\small,title={#1},left=6pt,right=6pt,top=4pt,bottom=4pt}
+% Correction, solution, indice : repliées sur le site, à la suite ici
+\newtcolorbox{mnsolution}[1]{enhanced,breakable,colback=white,colframe=mnvert,boxrule=0.4pt,arc=2pt,
+  fonttitle=\sffamily\bfseries\small,coltitle=mnvert,colbacktitle=white,title={#1},left=6pt,right=6pt}
+% Objectif d'une étape
+\newcommand{\mnobjectif}[2]{\par{\sffamily\small\color{mngris}#2}\par\noindent\textit{#1}\par}
+% Encadré « en ligne seulement » (vidéo, atelier interactif)
+\newcommand{\mnenligne}[1]{\par{\sffamily\small\color{mngris}[#1 : sur la version en ligne]}\par}

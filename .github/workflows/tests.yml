@@ -60,3 +60,19 @@ jobs:
           python-version: "3.13"
       - name: controle.py identique au paquet.py de la plateforme
         run: python -m moteur.contrat
+
+  # Lot 8 : les PDF compilés pour de vrai (XeLaTeX), sur l'exemple et deux parcours migrés.
+  pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Installer XeLaTeX
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends texlive-xetex texlive-latex-extra texlive-fonts-recommended fonts-lmodern poppler-utils
+      - run: pip install -e ".[dev]"
+      - name: PDF compilés
+        run: python -m pytest -q tests/test_pdf.py -rs
