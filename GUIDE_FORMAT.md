@@ -90,3 +90,51 @@ moteur verifier                 clés, statuts, liens, vidéos (sans construire)
 moteur construire --brouillons  aperçu du site avec les brouillons
 moteur paquet                   le paquet, contrôlé par la copie exacte du contrôle de la plateforme
 ```
+
+## Format 4 : exercices suivis, graphiques, constructions (moteur v0.7.0)
+
+Dans le texte d'une étape (`contenu/etapes/<clé>.html`), on pose un emplacement ; les données vont dans un fichier
+JSON à côté. Le moteur les recopie dans le paquet, et le contrôle de la plateforme les valide.
+
+| Dans le texte de l'étape | Fichier à écrire |
+| --- | --- |
+| `<div data-composant="exercice" data-cle="ex-domaine-1"></div>` | `contenu/exercices/ex-domaine-1.json` |
+| `<div data-composant="graphique" data-cle="courbe-f"></div>` | `contenu/graphiques/courbe-f.json` |
+| `<div data-composant="construction" data-cle="mediatrice"></div>` | `contenu/constructions/mediatrice.json` |
+
+- Un exercice peut montrer une figure sans emplacement : champ `figure` (ou `reponse.construction`).
+- Les savoir-faire du parcours : `contenu/savoir_faire.json`, une liste `[{"cle": "…", "titre": "…"}]`. Chaque
+  exercice cite le sien (`"savoir_faire": "cle"`).
+- Une étape de rattrapage : `contenu/rattrapages.json`, `{"clé de l'étape": "clé de l'évaluation"}`.
+- Les clés (exercices, figures) sont uniques dans tout le parcours et ne changent plus une fois publiées.
+
+Exercice (un seul choix juste ; chaque mauvais choix dit l'erreur qu'il révèle) :
+
+```json
+{"titre": "Une racine au numérateur", "niveau": 1, "savoir_faire": "domaine-racine",
+ "enonce": "<p>Quel est le domaine de \\(f(x)=\\dfrac{\\sqrt{x^2-4}}{x-3}\\) ?</p>",
+ "indices": ["<p>Deux conditions doivent être vraies en même temps.</p>"],
+ "reponse": {"type": "choix", "choix": [
+   {"texte": "\\(]-\\infty;-2]\\cup[2;3[\\,\\cup\\,]3;+\\infty[\\)", "juste": true},
+   {"texte": "\\(]-\\infty;-2]\\cup[2;+\\infty[\\)", "retour": "<p>Tu as oublié le dénominateur.</p>"}]},
+ "correction": "<p>…la rédaction attendue sur la copie…</p>"}
+```
+
+Autres réponses : `{"type": "nombre", "valeur": 2.5, "tolerance": 0.001, "unite": "cm"}`,
+`{"type": "redaction", "bareme": [{"intitule": "La condition est écrite", "points": 0.5}]}`,
+`{"type": "construction", "construction": "mediatrice"}`. `niveau` : 1 application, 2 entraînement, 3 type examen.
+`source` : par exemple « Bac S2 2025, problème, B.1 ».
+
+Graphique (formules avec `+ - * / ^`, `sqrt ln exp sin cos tan abs`, `pi`, `e` ; toujours `2*x`, jamais `2x`) :
+
+```json
+{"titre": "Où f existe-t-elle ?", "fenetre": [-7, 9, -6, 8],
+ "curseurs": [{"nom": "t", "min": -6.5, "max": 8.5, "pas": 0.05, "init": 4.5, "etiquette": "x"}],
+ "courbes": [{"expr": "sqrt(x^2-4)/(x-3)", "couleur": "bleu"}],
+ "droites": [{"x": 3, "couleur": "rouge", "pointille": true, "etiquette": "x = 3"}],
+ "zones": [{"de": -2, "a": 2, "sorte": "interdit"}],
+ "points": [{"x": "t", "y": "sqrt(t^2-4)/(t-3)", "couleur": "rouge"}],
+ "lectures": [{"etiquette": "f(x)", "expr": "sqrt(t^2-4)/(t-3)"}]}
+```
+
+Tous les champs : `mathnexus-plateforme/backend/contenus/FORMAT_PAQUET.md`, section « Format 4 ».

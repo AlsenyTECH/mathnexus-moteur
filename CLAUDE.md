@@ -164,6 +164,11 @@ le passe dans `lire_paquet` et n'écrit le fichier que s'il est accepté (`_paqu
       rendu LaTeX de chaque brique, HTML converti par `html.parser` (formules gardées, symboles du texte passés en
       mode mathématique, tableaux à colonnes proportionnelles), macros KaTeX des pages cahier définies dans le style ;
       XeLaTeX ; les 9 parcours migrés compilent (5 à 72 pages) ; tâche CI `pdf` (texlive installé).
+- [x] **Format 4** (v0.7.0, 16/12/2026) : `controle.py` = `paquet.py` de la plateforme au format 4 ; `moteur paquet`
+      recopie dans le paquet les exercices, graphiques et constructions que le texte d'une étape place
+      (`contenu/exercices|graphiques|constructions/<clé>.json`), les savoir-faire (`contenu/savoir_faire.json`) et les
+      rattrapages (`contenu/rattrapages.json`) ; `GUIDE_FORMAT.md` complété. Le site public et le PDF ne les montrent
+      pas encore. Étiquette `v0.7.0` à poser par Alseny, puis épingler les dépôts de parcours dessus.
 - [ ] M4 (suite) : composants interactifs sur le site public (montage de `moteur/partages/` avec correction locale).
 - [ ] M6 : vidéos Bunny + action GitHub qui envoie le paquet à l'API d'import.
 
@@ -234,3 +239,8 @@ le passe dans `lire_paquet` et n'écrit le fichier que s'il est accepté (`_paqu
   et unicode-math, et LuaLaTeX ne trouvait pas les polices OTF dans l'environnement de la session) ; un seul PDF par
   parcours (parties = sections, étapes = sous-sections), corrigés à la suite dans des encadrés ; aucune dépendance
   Python ; le style ne demande que des paquets de TeX Live courants (tcolorbox, unicode-math, cancel…).
+- 16/12/2026 — Format 4 (plan du 16/12 de la plateforme, carte blanche). Décisions : les données du format 4 sont
+  des fichiers JSON du dépôt de parcours, recopiés tels quels (le contrôle de la plateforme les valide : une seule
+  définition du format) ; c'est l'emplacement dans le texte qui déclare l'exercice ou la figure (rien à tenir à jour
+  dans le registre) ; savoir-faire et rattrapages en JSON dans `contenu/` plutôt que dans `parcours.toml` (pas de cas
+  à part dans `reglages.py`) ; les paquets sortent maintenant avec `"format": 4` même sans exercice (surensemble du 3).

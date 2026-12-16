@@ -28,7 +28,7 @@ from dataclasses import dataclass
 
 from .. import verifier as V
 from ..chargement import ErreurConstruction, charger
-from ..controle import FORMAT_ACTUEL, PaquetInvalide, lire_paquet
+from ..controle import FORMAT_ACTUEL, PaquetInvalide, _inspecter, lire_paquet
 from .fragment import RenduFragment
 from .site import Site, rendre_pages
 
@@ -77,6 +77,69 @@ def manquants(reglages):
     ) if not getattr(reglages, cle)]
 
 
+DOSSIERS_FORMAT4 = {"exercice": "exercices", "graphique": "graphiques", "construction": "constructions"}
+
+
+def _json_contenu(racine, chemin, problemes):
+    """Un fichier JSON de contenu/ (format 4), ou None s'il manque ou ne se lit pas."""
+    complet = os.path.join(racine, "contenu", *chemin.split("/"))
+    if not os.path.isfile(complet):
+        problemes.append("contenu/%s manque" % chemin)
+        return None
+    try:
+        with open(complet, encoding="utf-8") as f:
+            return json.load(f)
+    except (ValueError, UnicodeDecodeError) as err:
+        problemes.append("contenu/%s : JSON illisible (%s)" % (chemin, err))
+        return None
+
+
+def format4_etape(racine, texte, entree, fichiers, problemes):
+    """Format 4 : les exercices, graphiques et constructions que le texte de l'étape place.
+
+    Le texte porte les emplacements (<div data-composant="exercice" data-cle="…">) ; les données sont dans
+    contenu/exercices/<clé>.json, contenu/graphiques/<clé>.json et contenu/constructions/<clé>.json, recopiées
+    telles quelles dans le paquet. Un exercice amène aussi la figure qu'il cite (`figure`, `reponse.construction`).
+    C'est le contrôle de la plateforme (lire_paquet) qui valide leur contenu."""
+    places = _inspecter(texte, "etape").emplacements
+    declares = {"exercices": [], "graphiques": [], "constructions": []}
+    savoirs = []
+
+    def ajouter(dossier, cle):
+        if any(d["cle"] == cle for d in declares[dossier]):
+            return None
+        chemin = "%s/%s.json" % (dossier, cle)
+        donnees = _json_contenu(racine, chemin, problemes)
+        if donnees is None:
+            return None
+        fichiers[chemin] = (json.dumps(donnees, ensure_ascii=False, indent=1) + "\n").encode("utf-8")
+        declares[dossier].append({"cle": cle, "fichier": chemin})
+        return donnees
+
+    for genre in ("graphique", "construction"):
+        for cle in places[genre]:
+            ajouter(DOSSIERS_FORMAT4[genre], cle)
+    for cle in places["exercice"]:
+        x = ajouter("exercices", cle)
+        if not isinstance(x, dict):
+            continue
+        if x.get("savoir_faire") and x["savoir_faire"] not in savoirs:
+            savoirs.append(x["savoir_faire"])
+        reponse = x.get("reponse") if isinstance(x.get("reponse"), dict) else {}
+        if reponse.get("type") == "construction" and isinstance(reponse.get("construction"), str):
+            ajouter("constructions", reponse["construction"])
+        elif isinstance(x.get("figure"), str) and x["figure"]:
+            for dossier in ("graphiques", "constructions"):
+                if os.path.isfile(os.path.join(racine, "contenu", dossier, x["figure"] + ".json")):
+                    ajouter(dossier, x["figure"])
+                    break
+    for dossier, liste in declares.items():
+        if liste:
+            entree[dossier] = liste
+    if savoirs:
+        entree["savoir_faire"] = savoirs
+
+
 def fabriquer(depot):
     """Construit le paquet en mémoire. Renvoie (Paquet, résultat des contrôles) ; lève ErreurConstruction.
 
@@ -93,6 +156,13 @@ def fabriquer(depot):
 
     rendu = RenduFragment(g.noms_temps, site.dossier_videos, g.url, g.macros)
     fichiers, parties = {}, []
+    # Format 4 (facultatif) : contenu/savoir_faire.json = [{"cle", "titre"}] ; contenu/rattrapages.json =
+    # {"clé de l'étape de rattrapage": "clé de l'évaluation"}.
+    ignores = []
+    savoir_faire = _json_contenu(depot.racine, "savoir_faire.json", ignores) or []
+    rattrapages = _json_contenu(depot.racine, "rattrapages.json", ignores) or {}
+    if not isinstance(rattrapages, dict):
+        raise ErreurConstruction("Paquet", ["contenu/rattrapages.json doit être un objet {étape: évaluation}"])
     for p in depot.parcours.parties:
         etapes = []
         for e in p.etapes:
@@ -110,6 +180,9 @@ def fabriquer(depot):
                     chemin_ev = "evaluations/%s.json" % cle
                     fichiers[chemin_ev] = (json.dumps(donnees, ensure_ascii=False, indent=1) + "\n").encode("utf-8")
                     entree["evaluations"].append({"cle": cle, "fichier": chemin_ev})
+            format4_etape(depot.racine, texte, entree, fichiers, rendu.problemes)
+            if e.id in rattrapages:
+                entree["rattrapage_de"] = rattrapages[e.id]
             etapes.append(entree)
         if etapes:
             if p.cle:   # parcours migré (lot 4) : la clé et le titre d'origine
@@ -132,6 +205,8 @@ def fabriquer(depot):
     if g.couverture_symbole or g.couverture_couleur:
         infos["couverture"] = {"symbole": g.couverture_symbole, "couleur": g.couverture_couleur}
     manifeste = {"format": FORMAT_ACTUEL, "parcours": infos, "parties": parties}
+    if savoir_faire:
+        manifeste["savoir_faire"] = savoir_faire
     fichiers["manifeste.json"] = (json.dumps(manifeste, ensure_ascii=False, indent=1) + "\n").encode("utf-8")
     donnees = ecrire_zip(fichiers)
 
