@@ -22,9 +22,9 @@ def lire(chemin):
 
 def test_paquet_au_format_3_avec_le_catalogue(depot, tmp_path):
     _, chemin, _ = construire(depot, tmp_path / "p.zip")
-    assert FORMAT_ACTUEL == 3
+    assert FORMAT_ACTUEL == 4
     lu = lire_paquet(Path(chemin).read_bytes())
-    assert lu.format == 3
+    assert lu.format == 4
     assert (lu.theme, lu.niveau) == ("Exemples", "M1")
     assert lu.couverture == {"symbole": "Σ", "couleur": "#1c3bb0"}
 

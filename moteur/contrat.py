@@ -20,8 +20,8 @@ from pathlib import Path
 
 DEPOT = "AlsenyTECH/mathnexus-plateforme"
 CHEMIN = "backend/contenus/paquet.py"
-COMMIT = "f9cc0819d2455ca750c1020483963629e501e6de"  # main de la plateforme au moment de la copie
-EMPREINTE = "494bfef79cb92a61c94a8f0da757070137a098dab3704ec17ed02eb23a83d10b"
+COMMIT = "58d62bd77eafecc073af0ff052ef62659029e2ae"  # main de la plateforme au moment de la copie
+EMPREINTE = "00df449584b429f709dd0bc7f9a389e3e1151e0d47cc2fe62aff6e106efd61fd"
 URL = "https://raw.githubusercontent.com/%s/main/%s" % (DEPOT, CHEMIN)
 
 # Composants partagés (lot 3) : copies exactes de frontend/src/partages/ de la plateforme, dans moteur/partages/.

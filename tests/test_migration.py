@@ -39,7 +39,7 @@ def test_le_paquet_reconstruit_garde_cles_et_textes(nom, tmp_path):
     lire_paquet(nouveau)                                     # accepté par la plateforme (format 3)
     za, a = _manifeste(origine)
     zb, b = _manifeste(nouveau)
-    assert b["format"] == 3 and b["parcours"]["slug"] == a["parcours"]["slug"]
+    assert b["format"] == 4 and b["parcours"]["slug"] == a["parcours"]["slug"]
     assert b["parcours"]["theme"] == "Essais"
 
     def resume(m):
