@@ -20,7 +20,7 @@ from pathlib import Path
 
 DEPOT = "AlsenyTECH/mathnexus-plateforme"
 CHEMIN = "backend/contenus/paquet.py"
-COMMIT = "1e07bdec792b676992f447f573748c9695b69413"  # commit de la plateforme au moment de la copie (lot 48)
+COMMIT = "934086fb50e89d2d16bfd1d8d36ddde42b7e5f7f"  # commit de la plateforme au moment de la copie (lot 48)
 EMPREINTE = "ef950b4b3cbafc9195dca519e262df3c5c5431d76430f569012bbdc02a1404cd"
 URL = "https://raw.githubusercontent.com/%s/main/%s" % (DEPOT, CHEMIN)
 
