@@ -169,6 +169,9 @@ le passe dans `lire_paquet` et n'écrit le fichier que s'il est accepté (`_paqu
       (`contenu/exercices|graphiques|constructions/<clé>.json`), les savoir-faire (`contenu/savoir_faire.json`) et les
       rattrapages (`contenu/rattrapages.json`) ; `GUIDE_FORMAT.md` complété. Le site public et le PDF ne les montrent
       pas encore. Étiquette `v0.7.0` à poser par Alseny, puis épingler les dépôts de parcours dessus.
+- [x] **Format 5** (v0.8.0, 30/12/2026) : `controle.py` au format 5 (exercice `programme`, l'atelier Python de la plateforme) ;
+      `moteur/partages/banc.py` = le banc d'essai de l'application, pour vérifier les corrigés dans un dépôt de parcours. Rien à changer
+      dans la recopie des exercices. Étiquette `v0.8.0` à poser par Alseny après la fusion (`v0.7.0` aussi, si elle manque encore).
 - [ ] M4 (suite) : composants interactifs sur le site public (montage de `moteur/partages/` avec correction locale).
 - [ ] M6 : vidéos Bunny + action GitHub qui envoie le paquet à l'API d'import.
 
@@ -244,3 +247,4 @@ le passe dans `lire_paquet` et n'écrit le fichier que s'il est accepté (`_paqu
   définition du format) ; c'est l'emplacement dans le texte qui déclare l'exercice ou la figure (rien à tenir à jour
   dans le registre) ; savoir-faire et rattrapages en JSON dans `contenu/` plutôt que dans `parcours.toml` (pas de cas
   à part dans `reglages.py`) ; les paquets sortent maintenant avec `"format": 4` même sans exercice (surensemble du 3).
+- 30/12/2026 — Format 5 (lot 48 de la plateforme). L'ordre compte : fusionner la plateforme d'abord, sinon la tâche `contrat` est rouge.

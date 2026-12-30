@@ -138,3 +138,20 @@ Graphique (formules avec `+ - * / ^`, `sqrt ln exp sin cos tan abs`, `pi`, `e` ;
 ```
 
 Tous les champs : `mathnexus-plateforme/backend/contenus/FORMAT_PAQUET.md`, section « Format 4 ».
+
+## Format 5 : l'atelier Python (moteur v0.8.0)
+
+Un exercice de plus : l'élève écrit un programme Python dans la leçon, l'exécute et le teste. Même emplacement et mêmes
+champs que les autres exercices ; seule la réponse change. Le programme corrigé s'écrit dans `correction`.
+
+```json
+{"type": "programme", "depart": "n = int(input(\"Combien ? \"))\n# À toi\n", "entrees": [3, 12, 8, 16],
+ "cas": [{"nom": "3 notes", "entrees": [3, 12, 8, 16], "nombres": [12], "attendu": "12.0"},
+         {"nom": "La fonction", "appel": "moyenne([10, 20])", "vaut": "15", "attendu": "15.0"}],
+ "exige": ["for"], "interdit": ["sum"]}
+```
+
+Un essai contrôle l'affichage (`nombres`, `contient`, `affiche`) ou l'appel d'une fonction (`vaut`, `verif`, `leve`). Pour vérifier un
+corrigé avant l'envoi, utiliser le même banc d'essai que l'application : `moteur/partages/banc.py`,
+`rapport(code, cas, exige, interdit, entrees)`. Tous les champs : `FORMAT_PAQUET.md`, section « Format 5 ».
+Le site public et le PDF ne montrent pas ces ateliers.
