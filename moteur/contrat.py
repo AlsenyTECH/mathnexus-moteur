@@ -20,8 +20,8 @@ from pathlib import Path
 
 DEPOT = "AlsenyTECH/mathnexus-plateforme"
 CHEMIN = "backend/contenus/paquet.py"
-COMMIT = "58d62bd77eafecc073af0ff052ef62659029e2ae"  # main de la plateforme au moment de la copie
-EMPREINTE = "00df449584b429f709dd0bc7f9a389e3e1151e0d47cc2fe62aff6e106efd61fd"
+COMMIT = "934086fb50e89d2d16bfd1d8d36ddde42b7e5f7f"  # commit de la plateforme au moment de la copie (lot 48)
+EMPREINTE = "ef950b4b3cbafc9195dca519e262df3c5c5431d76430f569012bbdc02a1404cd"
 URL = "https://raw.githubusercontent.com/%s/main/%s" % (DEPOT, CHEMIN)
 
 # Composants partagés (lot 3) : copies exactes de frontend/src/partages/ de la plateforme, dans moteur/partages/.
@@ -30,6 +30,7 @@ CHEMIN_PARTAGES = "frontend/src/partages/"
 PARTAGES = {
     "evaluation.js": "488d9f4eb4471e5b097d4c24bd994c93a4d218b4d5cc9d64a9e1b0cb78887946",
     "evaluation.css": "3f206956b74495d27201a6a1fe0c8b5433444de04cce1da82be2af0212ad3794",
+    "banc.py": "0d3828c86ba24cec2af1ba841df10378bbefcb073533db1a0046ef0c89f61eb7",
 }
 
 FICHIER_CONTROLE = Path(__file__).with_name("controle.py")

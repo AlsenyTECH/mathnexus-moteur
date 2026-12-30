@@ -40,7 +40,7 @@ def test_exercice_graphique_et_savoir_faire_arrivent_dans_le_paquet(dossier):
     paquet = fabriquer(charger(str(racine)))[0]
     lu = lire_paquet(paquet.donnees)
     etape = next(e for p in lu.parties for e in p.etapes if e.cle == cle)
-    assert lu.format == 4 and [s["cle"] for s in lu.savoir_faire] == ["domaine-rationnelle"]
+    assert lu.format == 5 and [s["cle"] for s in lu.savoir_faire] == ["domaine-rationnelle"]
     assert [x.cle for x in etape.exercices] == ["ex-domaine"] and etape.exercices[0].figure == "courbe"
     assert [f.cle for f in etape.figures] == ["courbe"] and etape.savoir_faire == ["domaine-rationnelle"]
     noms = zipfile.ZipFile(io.BytesIO(paquet.donnees)).namelist()
@@ -63,3 +63,26 @@ def test_un_exercice_faux_est_refuse_par_le_controle_de_la_plateforme(dossier):
     with pytest.raises(ErreurConstruction) as e:
         fabriquer(charger(str(racine)))
     assert "caractère inattendu" in str(e.value.problemes)
+
+
+def test_un_atelier_python_arrive_dans_le_paquet_et_son_corrige_passe(dossier):
+    """Format 5 : l'exercice « programme » est recopié, contrôlé, et banc.py sait vérifier son corrigé."""
+    import importlib.util
+    from moteur.contrat import FICHIER_CONTROLE
+    racine, cle = dossier
+    reponse = {"type": "programme", "depart": "n = int(input())\n", "entrees": [3], "exige": ["for"],
+               "cas": [{"nom": "n = 3", "entrees": [3], "nombres": [6], "attendu": "6"}]}
+    chemin = racine / "contenu" / "exercices" / "ex-domaine.json"
+    chemin.write_text(json.dumps({**EXERCICE, "reponse": reponse}), encoding="utf-8")
+    lu = lire_paquet(fabriquer(charger(str(racine)))[0].donnees)
+    assert next(e for p in lu.parties for e in p.etapes if e.cle == cle).exercices[0].reponse["type"] == "programme"
+
+    spec = importlib.util.spec_from_file_location("banc", FICHIER_CONTROLE.parent / "partages" / "banc.py")
+    banc = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(banc)
+    corrige = "t = 0\nfor i in range(int(input()) + 1):\n    t += i\nprint(t)"
+    assert banc.rapport(corrige, reponse["cas"], ["for"])["reussi"] and not banc.rapport("print(6)", reponse["cas"], ["for"])["reussi"]
+
+    chemin.write_text(json.dumps({**EXERCICE, "reponse": {**reponse, "cas": []}}), encoding="utf-8")
+    with pytest.raises(ErreurConstruction):
+        fabriquer(charger(str(racine)))

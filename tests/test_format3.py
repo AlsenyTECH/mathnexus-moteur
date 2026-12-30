@@ -22,9 +22,9 @@ def lire(chemin):
 
 def test_paquet_au_format_3_avec_le_catalogue(depot, tmp_path):
     _, chemin, _ = construire(depot, tmp_path / "p.zip")
-    assert FORMAT_ACTUEL == 4
+    assert FORMAT_ACTUEL == 5
     lu = lire_paquet(Path(chemin).read_bytes())
-    assert lu.format == 4
+    assert lu.format == 5
     assert (lu.theme, lu.niveau) == ("Exemples", "M1")
     assert lu.couverture == {"symbole": "Σ", "couleur": "#1c3bb0"}
 
@@ -61,4 +61,4 @@ def test_composants_partages_copies_a_l_identique():
     for nom, empreinte in contrat.PARTAGES.items():
         fichier = Path(contrat.__file__).with_name("partages") / nom
         assert contrat.empreinte(fichier.read_bytes()) == empreinte, nom
-    assert set(contrat.PARTAGES) == {"evaluation.js", "evaluation.css"}
+    assert set(contrat.PARTAGES) == {"evaluation.js", "evaluation.css", "banc.py"}
